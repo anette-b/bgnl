@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>公众号文章导航</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17201b;
+      --muted: #65706a;
+      --line: #d9e1dc;
+      --paper: #fbfcfa;
+      --panel: #ffffff;
+      --green: #1f8f5f;
+      --green-dark: #126442;
+      --gold: #c98722;
+      --blue: #2d6f96;
+      --shadow: 0 18px 50px rgba(24, 38, 30, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+      color: var(--ink);
+      background:
+        linear-gradient(120deg, rgba(31, 143, 95, 0.08), transparent 36%),
+        linear-gradient(300deg, rgba(201, 135, 34, 0.10), transparent 32%),
+        var(--paper);
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .site {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 44px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.04fr) minmax(280px, 0.72fr);
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-copy {
+      padding: clamp(28px, 5vw, 58px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      width: fit-content;
+      align-items: center;
+      gap: 10px;
+      color: var(--green-dark);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--gold);
+      box-shadow: 18px 0 0 var(--green);
+    }
+
+    h1 {
+      margin: 0;
+      max-width: 660px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+
+    .title-main {
+      color: var(--ink);
+      font-size: clamp(30px, 4.4vw, 46px);
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .title-sub {
+      color: var(--gold);
+      font-size: clamp(22px, 3vw, 31px);
+      font-weight: 800;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 620px;
+      color: var(--muted);
+      font-size: clamp(16px, 2vw, 19px);
+      line-height: 1.8;
+    }
+
+    .lead-line {
+      display: block;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(18, 100, 66, 0.16);
+    }
+
+    .button.primary {
+      color: white;
+      background: var(--green);
+    }
+
+    .button.secondary {
+      color: var(--green-dark);
+      border-color: var(--line);
+      background: #f5faf7;
+    }
+
+    .hero-art {
+      position: relative;
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    .hero-art img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      margin: 28px 0 18px;
+      flex-wrap: wrap;
+    }
+
+    .search {
+      flex: 1 1 280px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 14px;
+      font: inherit;
+      background: white;
+      outline: none;
+    }
+
+    .search:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 4px rgba(31, 143, 95, 0.12);
+    }
+
+    .tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      min-height: 36px;
+      padding: 0 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: white;
+      color: var(--muted);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tag.active {
+      color: white;
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .article {
+      min-height: 214px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .article:hover {
+      transform: translateY(-3px);
+      border-color: rgba(31, 143, 95, 0.45);
+      box-shadow: 0 16px 36px rgba(24, 38, 30, 0.13);
+    }
+
+    .article small {
+      color: var(--green-dark);
+      font-weight: 800;
+    }
+
+    .article h2 {
+      margin: 10px 0;
+      font-size: 21px;
+      line-height: 1.35;
+      letter-spacing: 0;
+    }
+
+    .article p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .article-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .open-link {
+      color: var(--green-dark);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .empty {
+      display: none;
+      margin: 28px 0 0;
+      padding: 28px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      text-align: center;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .footer {
+      margin-top: 32px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-art {
+        align-self: auto;
+      }
+
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 620px) {
+      .site {
+        width: min(100% - 22px, 1120px);
+        padding-top: 12px;
+      }
+
+      .hero-copy {
+        padding: 28px 20px;
+      }
+
+      .title-main {
+        white-space: normal;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .toolbar {
+        align-items: stretch;
+      }
+
+      .tags,
+      .search {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="site">
+    <section class="hero" aria-label="公众号文章导航">
+      <div class="hero-copy">
+        <h1>
+          <span class="title-main">【边关逆旅】公众号</span>
+          <span class="title-sub">文章合集</span>
+        </h1>
+        <p class="lead">
+          <span class="lead-line">我自在边城淡然，守一方辽阔澄明。</span>
+          <span class="lead-line">心门启关山邀月，候佳期清风入座。</span>
+        </p>
+        <div class="actions">
+          <a class="button primary" href="#articles">浏览文章</a>
+        </div>
+      </div>
+      <div class="hero-art">
+        <img src="1.jpg" alt="">
+      </div>
+    </section>
+
+    <section id="articles" aria-label="文章列表">
+      <div class="toolbar">
+        <input class="search" id="searchInput" type="search" placeholder="搜索标题、简介或分类" aria-label="搜索文章">
+        <div class="tags" id="tagList" aria-label="文章分类"></div>
+      </div>
+      <div class="grid" id="articleGrid"></div>
+      <div class="empty" id="emptyState">没有找到匹配的文章。</div>
+    </section>
+  </main>
+
+  <script>
+    const articles = [
+      {
+        title: "春节变奏曲",
+        category: "生活",
+        date: "2025-12-27",
+        summary: "冬·禧",
+        url: "https://mp.weixin.qq.com/s/qRxX_DymrH4kdFfVWPxnsw"
+      },
+      {
+        title: "马兰花开",
+        category: "观点",
+        date: "2022-10-02",
+        summary: "二十年来勇攀后，二代轻舟已过桥",
+        url: "https://mp.weixin.qq.com/s/pyW_99yqUYRGCF2tvAnuxw"
+      },
+      {
+        title: "将进酒",
+        category: "书评",
+        date: "2026-05-09",
+        summary: "天下英雄如过江之鲫",
+        url: "https://mp.weixin.qq.com/s/vqGtf3sVI7HgeFL_-yOyiQ"
+      },
+      {
+        title: "饮冰记",
+        category: "观点",
+        date: "2025-06-29",
+        summary: "虚室生白",
+        url: "https://mp.weixin.qq.com/s/TfjR_zGf1xfJccscoZrodg"
+      },
+      {
+        title: "冬雨夜狂歌",
+        category: "观点",
+        date: "2025-11-07",
+        summary: "无立足境，是方干净",
+        url: "https://mp.weixin.qq.com/s/eErZXFYBYxBNLSfNzN7rUg"
+      },
+      {
+        title: "草原上升起不落的太阳",
+        category: "生活",
+        date: "2022-08-11",
+        summary: "向空天致敬",
+        url: "https://mp.weixin.qq.com/s/tCWaCY58eQkfCZXfaFdqxQ"
+      },
+      {
+        title: "时光小记（一）",
+        category: "生活",
+        date: "2023-03-20",
+        summary: "青山不改，绿水长流",
+        url: "https://mp.weixin.qq.com/s/urx-6pfDWCftuPLaMsay_g"
+      },
+      {
+        title: "再回首",
+        category: "生活",
+        date: "2022-05-11",
+        summary: "东西南北春常在，唯有师恩留心间",
+        url: "https://mp.weixin.qq.com/s/ZXqJTpRWVAavsWGslLwtFA"
+      },
+      {
+        title: "风沙星辰",
+        category: "书评",
+        date: "2022-05-13",
+        summary: "天马行空的尽头是人间奇迹",
+        url: "https://mp.weixin.qq.com/s/TnnTQCabIvcV76ruG_GBQg"
+      },
+      {
+        title: "定思录",
+        category: "观点",
+        date: "2024-02-27",
+        summary: "麻木走出困惑",
+        url: "https://mp.weixin.qq.com/s/3DaQp_eBQr6BQ3yZBc1Ueg"
+      },
+      {
+        title: "To刘雨昕的一封信",
+        category: "生活",
+        date: "2024-03-08",
+        summary: "江南无所有，聊赠一枝春",
+        url: "https://mp.weixin.qq.com/s/egc1JkLk5O1KtKpXxZl2Ug"
+      }
+    ];
+
+    const grid = document.querySelector("#articleGrid");
+    const tagList = document.querySelector("#tagList");
+    const searchInput = document.querySelector("#searchInput");
+    const emptyState = document.querySelector("#emptyState");
+    let activeTag = "全部";
+
+    function renderTags() {
+      const categories = ["全部", "生活", "观点", "书评"];
+      tagList.innerHTML = categories.map(category => `
+        <button class="tag ${category === activeTag ? "active" : ""}" type="button" data-tag="${category}">
+          ${category}
+        </button>
+      `).join("");
+    }
+
+    function articleMatches(article, keyword) {
+      const text = `${article.title} ${article.category} ${article.summary}`.toLowerCase();
+      const matchesKeyword = text.includes(keyword.toLowerCase());
+      const matchesTag = activeTag === "全部" || article.category === activeTag;
+      return matchesKeyword && matchesTag;
+    }
+
+    function renderArticles() {
+      const keyword = searchInput.value.trim();
+      const visibleArticles = articles.filter(article => articleMatches(article, keyword));
+      grid.innerHTML = visibleArticles.map(article => `
+        <a class="article" href="${article.url}" target="_blank" rel="noopener">
+          <span>
+            <small>${article.category} / ${article.date}</small>
+            <h2>${article.title}</h2>
+            <p>${article.summary}</p>
+          </span>
+          <span class="article-footer">
+            <span>微信公众号文章</span>
+            <span class="open-link">阅读全文</span>
+          </span>
+        </a>
+      `).join("");
+      emptyState.style.display = visibleArticles.length ? "none" : "block";
+    }
+
+    tagList.addEventListener("click", event => {
+      const button = event.target.closest("button[data-tag]");
+      if (!button) return;
+      activeTag = button.dataset.tag;
+      renderTags();
+      renderArticles();
+    });
+
+    searchInput.addEventListener("input", renderArticles);
+    renderTags();
+    renderArticles();
+  </script>
+</body>
+</html>
